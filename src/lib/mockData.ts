@@ -1,0 +1,60 @@
+export interface Player {
+  id: string;
+  name: string;
+  avatar: string;
+  position: string;
+  rating: number;
+  gamesPlayed: number;
+  goals: number;
+  available: boolean;
+}
+
+export interface Game {
+  id: string;
+  title: string;
+  date: string;
+  time: string;
+  location: string;
+  playersNeeded: number;
+  playersConfirmed: number;
+  maxPlayers: number;
+  organizer: Player;
+  status: "open" | "full" | "completed";
+}
+
+export interface Group {
+  id: string;
+  name: string;
+  description: string;
+  memberCount: number;
+  nextGame?: string;
+  whatsappLink: string;
+  avatar: string;
+}
+
+export const players: Player[] = [
+  { id: "1", name: "Ricardo Silva", avatar: "RS", position: "Avançado", rating: 4.5, gamesPlayed: 32, goals: 18, available: true },
+  { id: "2", name: "Bruno Costa", avatar: "BC", position: "Médio", rating: 4.2, gamesPlayed: 28, goals: 7, available: true },
+  { id: "3", name: "Miguel Santos", avatar: "MS", position: "Defesa", rating: 3.8, gamesPlayed: 45, goals: 2, available: false },
+  { id: "4", name: "João Ferreira", avatar: "JF", position: "Guarda-redes", rating: 4.7, gamesPlayed: 50, goals: 0, available: true },
+  { id: "5", name: "André Lopes", avatar: "AL", position: "Avançado", rating: 4.0, gamesPlayed: 22, goals: 12, available: true },
+  { id: "6", name: "Tiago Martins", avatar: "TM", position: "Médio", rating: 3.9, gamesPlayed: 18, goals: 5, available: false },
+  { id: "7", name: "Pedro Almeida", avatar: "PA", position: "Defesa", rating: 4.3, gamesPlayed: 40, goals: 3, available: true },
+  { id: "8", name: "Rui Oliveira", avatar: "RO", position: "Lateral", rating: 4.1, gamesPlayed: 35, goals: 6, available: true },
+];
+
+export const games: Game[] = [
+  { id: "1", title: "Pelada de Quarta", date: "2026-03-18", time: "20:00", location: "Campo Municipal", playersNeeded: 4, playersConfirmed: 10, maxPlayers: 14, organizer: players[0], status: "open" },
+  { id: "2", title: "Torneio Relâmpago", date: "2026-03-21", time: "16:00", location: "Sintético da Luz", playersNeeded: 0, playersConfirmed: 20, maxPlayers: 20, organizer: players[3], status: "full" },
+  { id: "3", title: "Jogo de Domingo", date: "2026-03-22", time: "10:00", location: "Campo do Parque", playersNeeded: 6, playersConfirmed: 8, maxPlayers: 14, organizer: players[1], status: "open" },
+  { id: "4", title: "Treino Aberto", date: "2026-03-25", time: "19:00", location: "Pavilhão Central", playersNeeded: 8, playersConfirmed: 2, maxPlayers: 10, organizer: players[4], status: "open" },
+];
+
+export const groups: Group[] = [
+  { id: "1", name: "Pelada FC", description: "Jogos todas as quartas e sextas", memberCount: 25, nextGame: "Quarta, 20:00", whatsappLink: "https://wa.me/group1", avatar: "⚽" },
+  { id: "2", name: "Os Craques", description: "Futebol aos domingos de manhã", memberCount: 18, nextGame: "Domingo, 10:00", whatsappLink: "https://wa.me/group2", avatar: "🏆" },
+  { id: "3", name: "Liga dos Amigos", description: "Torneios mensais entre equipas", memberCount: 40, nextGame: "Sábado, 16:00", whatsappLink: "https://wa.me/group3", avatar: "🎯" },
+  { id: "4", name: "Veteranos United", description: "Para jogadores +35 anos", memberCount: 15, whatsappLink: "https://wa.me/group4", avatar: "👑" },
+];
+
+export const currentUser: Player = players[0];
