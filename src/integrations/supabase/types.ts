@@ -14,7 +14,48 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      profiles: {
+        Row: {
+          available: boolean | null
+          avatar_url: string | null
+          created_at: string
+          display_name: string | null
+          games_played: number | null
+          goals: number | null
+          id: string
+          position: string | null
+          rating: number | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          available?: boolean | null
+          avatar_url?: string | null
+          created_at?: string
+          display_name?: string | null
+          games_played?: number | null
+          goals?: number | null
+          id?: string
+          position?: string | null
+          rating?: number | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          available?: boolean | null
+          avatar_url?: string | null
+          created_at?: string
+          display_name?: string | null
+          games_played?: number | null
+          goals?: number | null
+          id?: string
+          position?: string | null
+          rating?: number | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
