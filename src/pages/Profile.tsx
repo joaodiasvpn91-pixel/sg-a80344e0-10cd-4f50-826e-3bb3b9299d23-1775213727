@@ -1,48 +1,53 @@
-import { Settings, Edit, Trophy, Target, Gamepad2, Star, MessageCircle } from "lucide-react";
+import { Settings, Edit, Trophy, Target, Gamepad2, Star, MessageCircle, LogOut } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { currentUser } from "@/lib/mockData";
+import { useAuth } from "@/contexts/AuthContext";
 import { motion } from "framer-motion";
 
 const Profile = () => {
+  const { user, signOut } = useAuth();
+  const displayName = user?.user_metadata?.display_name || user?.email?.split("@")[0] || "Jogador";
+  const initials = displayName.split(" ").map((n: string) => n[0]).join("").slice(0, 2).toUpperCase();
+
   const stats = [
-    { icon: Gamepad2, label: "Jogos", value: currentUser.gamesPlayed },
-    { icon: Target, label: "Golos", value: currentUser.goals },
-    { icon: Star, label: "Rating", value: currentUser.rating },
-    { icon: Trophy, label: "Vitórias", value: 20 },
+    { icon: Gamepad2, label: "Partidas", value: 0 },
+    { icon: Target, label: "Golos", value: 0 },
+    { icon: Star, label: "Rating", value: 3.0 },
+    { icon: Trophy, label: "Vitórias", value: 0 },
   ];
 
   return (
     <div className="min-h-screen pb-20">
-      {/* Header */}
       <div className="gradient-sporty px-4 pb-10 pt-6">
         <div className="flex items-center justify-between">
           <h1 className="font-display text-lg text-primary-foreground">Perfil</h1>
-          <Button size="icon" variant="ghost" className="text-primary-foreground/80 hover:text-primary-foreground hover:bg-primary-foreground/10">
-            <Settings className="h-5 w-5" />
-          </Button>
+          <div className="flex gap-1">
+            <Button size="icon" variant="ghost" className="text-primary-foreground/80 hover:text-primary-foreground hover:bg-primary-foreground/10">
+              <Settings className="h-5 w-5" />
+            </Button>
+            <Button size="icon" variant="ghost" onClick={signOut} className="text-primary-foreground/80 hover:text-primary-foreground hover:bg-primary-foreground/10">
+              <LogOut className="h-5 w-5" />
+            </Button>
+          </div>
         </div>
       </div>
 
-      {/* Profile card */}
       <div className="px-4 -mt-8">
         <Card className="p-5">
           <div className="flex items-center gap-4">
             <Avatar className="h-16 w-16 border-3 border-primary/20">
               <AvatarFallback className="bg-primary/10 text-xl font-bold text-primary">
-                {currentUser.avatar}
+                {initials}
               </AvatarFallback>
             </Avatar>
             <div className="flex-1">
-              <h2 className="font-display text-lg text-card-foreground">{currentUser.name}</h2>
+              <h2 className="font-display text-lg text-card-foreground">{displayName}</h2>
               <div className="flex items-center gap-2 mt-1">
-                <Badge variant="outline">{currentUser.position}</Badge>
-                <div className={`h-2.5 w-2.5 rounded-full ${currentUser.available ? "bg-success" : "bg-muted-foreground/40"}`} />
-                <span className="text-xs text-muted-foreground">
-                  {currentUser.available ? "Disponível" : "Indisponível"}
-                </span>
+                <Badge variant="outline">Sem posição</Badge>
+                <div className="h-2.5 w-2.5 rounded-full bg-success" />
+                <span className="text-xs text-muted-foreground">Disponível</span>
               </div>
             </div>
           </div>
@@ -57,7 +62,6 @@ const Profile = () => {
         </Card>
       </div>
 
-      {/* Stats */}
       <div className="mt-5 px-4">
         <h3 className="font-display text-sm text-foreground mb-3">Estatísticas</h3>
         <div className="grid grid-cols-2 gap-3">
@@ -82,7 +86,6 @@ const Profile = () => {
         </div>
       </div>
 
-      {/* Availability toggle */}
       <div className="mt-5 px-4">
         <Card className="p-4">
           <div className="flex items-center justify-between">
@@ -97,7 +100,6 @@ const Profile = () => {
         </Card>
       </div>
 
-      {/* Achievements */}
       <div className="mt-5 px-4">
         <h3 className="font-display text-sm text-foreground mb-3">Conquistas</h3>
         <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-hide">

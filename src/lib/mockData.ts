@@ -44,14 +44,14 @@ export const players: Player[] = [
 ];
 
 export const games: Game[] = [
-  { id: "1", title: "Pelada de Quarta", date: "2026-03-18", time: "20:00", location: "Campo Municipal", playersNeeded: 4, playersConfirmed: 10, maxPlayers: 14, organizer: players[0], status: "open" },
+  { id: "1", title: "Partida de Quarta", date: "2026-03-18", time: "20:00", location: "Campo Municipal", playersNeeded: 4, playersConfirmed: 10, maxPlayers: 14, organizer: players[0], status: "open" },
   { id: "2", title: "Torneio Relâmpago", date: "2026-03-21", time: "16:00", location: "Sintético da Luz", playersNeeded: 0, playersConfirmed: 20, maxPlayers: 20, organizer: players[3], status: "full" },
-  { id: "3", title: "Jogo de Domingo", date: "2026-03-22", time: "10:00", location: "Campo do Parque", playersNeeded: 6, playersConfirmed: 8, maxPlayers: 14, organizer: players[1], status: "open" },
+  { id: "3", title: "Partida de Domingo", date: "2026-03-22", time: "10:00", location: "Campo do Parque", playersNeeded: 6, playersConfirmed: 8, maxPlayers: 14, organizer: players[1], status: "open" },
   { id: "4", title: "Treino Aberto", date: "2026-03-25", time: "19:00", location: "Pavilhão Central", playersNeeded: 8, playersConfirmed: 2, maxPlayers: 10, organizer: players[4], status: "open" },
 ];
 
 export const groups: Group[] = [
-  { id: "1", name: "Pelada FC", description: "Jogos todas as quartas e sextas", memberCount: 25, nextGame: "Quarta, 20:00", whatsappLink: "https://wa.me/group1", avatar: "⚽" },
+  { id: "1", name: "Partida FC", description: "Partidas todas as quartas e sextas", memberCount: 25, nextGame: "Quarta, 20:00", whatsappLink: "https://wa.me/group1", avatar: "⚽" },
   { id: "2", name: "Os Craques", description: "Futebol aos domingos de manhã", memberCount: 18, nextGame: "Domingo, 10:00", whatsappLink: "https://wa.me/group2", avatar: "🏆" },
   { id: "3", name: "Liga dos Amigos", description: "Torneios mensais entre equipas", memberCount: 40, nextGame: "Sábado, 16:00", whatsappLink: "https://wa.me/group3", avatar: "🎯" },
   { id: "4", name: "Veteranos United", description: "Para jogadores +35 anos", memberCount: 15, whatsappLink: "https://wa.me/group4", avatar: "👑" },

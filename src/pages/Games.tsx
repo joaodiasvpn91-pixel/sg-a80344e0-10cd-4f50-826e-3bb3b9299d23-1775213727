@@ -11,9 +11,9 @@ const Games = () => {
   const [filter, setFilter] = useState<StatusFilter>("all");
 
   const filters: { key: StatusFilter; label: string }[] = [
-    { key: "all", label: "Todos" },
-    { key: "open", label: "Abertos" },
-    { key: "full", label: "Completos" },
+    { key: "all", label: "Todas" },
+    { key: "open", label: "Abertas" },
+    { key: "full", label: "Completas" },
   ];
 
   const filtered = filter === "all" ? games : games.filter((g) => g.status === filter);
@@ -22,7 +22,7 @@ const Games = () => {
     <div className="min-h-screen pb-20">
       <div className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur-lg px-4 pb-3 pt-6">
         <div className="flex items-center justify-between">
-          <h1 className="font-display text-xl text-foreground">Jogos</h1>
+          <h1 className="font-display text-xl text-foreground">Partidas</h1>
           <Button size="icon" variant="ghost">
             <Filter className="h-5 w-5 text-muted-foreground" />
           </Button>
