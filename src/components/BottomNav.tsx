@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 
 const tabs = [
   { path: "/", icon: Home, label: "Início" },
-  { path: "/games", icon: Calendar, label: "Jogos" },
+  { path: "/games", icon: Calendar, label: "Partidas" },
   { path: "/groups", icon: Users, label: "Grupos" },
   { path: "/profile", icon: User, label: "Perfil" },
 ];

@@ -3,11 +3,14 @@ import { Button } from "@/components/ui/button";
 import GameCard from "@/components/GameCard";
 import PlayerCard from "@/components/PlayerCard";
 import { games, players } from "@/lib/mockData";
+import { useAuth } from "@/contexts/AuthContext";
 import { motion } from "framer-motion";
 
 const Index = () => {
+  const { user } = useAuth();
   const upcomingGames = games.filter((g) => g.status === "open").slice(0, 2);
   const availablePlayers = players.filter((p) => p.available).slice(0, 4);
+  const displayName = user?.user_metadata?.display_name || user?.email?.split("@")[0] || "Jogador";
 
   return (
     <div className="min-h-screen pb-20">
@@ -16,7 +19,7 @@ const Index = () => {
         <div className="flex items-center justify-between">
           <div>
             <p className="text-sm text-primary-foreground/80">Olá,</p>
-            <h1 className="font-display text-xl text-primary-foreground">Ricardo! ⚽</h1>
+            <h1 className="font-display text-xl text-primary-foreground">{displayName}! ⚽</h1>
           </div>
           <div className="flex gap-2">
             <Button size="icon" variant="ghost" className="text-primary-foreground/80 hover:text-primary-foreground hover:bg-primary-foreground/10">
@@ -32,9 +35,9 @@ const Index = () => {
         {/* Quick stats */}
         <div className="mt-5 grid grid-cols-3 gap-3">
           {[
-            { label: "Jogos", value: "32" },
-            { label: "Golos", value: "18" },
-            { label: "Rating", value: "4.5⭐" },
+            { label: "Partidas", value: "0" },
+            { label: "Golos", value: "0" },
+            { label: "Rating", value: "3.0⭐" },
           ].map((stat) => (
             <motion.div
               key={stat.label}
@@ -53,9 +56,9 @@ const Index = () => {
         {/* Upcoming games */}
         <div className="mt-5">
           <div className="flex items-center justify-between">
-            <h2 className="font-display text-base text-foreground">Próximos Jogos</h2>
+            <h2 className="font-display text-base text-foreground">Próximas Partidas</h2>
             <Button variant="ghost" size="sm" className="text-xs text-primary">
-              Ver todos
+              Ver todas
             </Button>
           </div>
           <div className="mt-2 space-y-3">
@@ -81,7 +84,7 @@ const Index = () => {
         >
           <Button className="w-full gap-2 gradient-sporty border-0 text-primary-foreground shadow-lg" size="lg">
             <Plus className="h-5 w-5" />
-            Criar Novo Jogo
+            Criar Nova Partida
           </Button>
         </motion.div>
 
