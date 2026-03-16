@@ -29,6 +29,7 @@ export type Database = {
           rating: number | null
           updated_at: string
           user_id: string
+          zone: string | null
         }
         Insert: {
           attendance?: number | null
@@ -44,6 +45,7 @@ export type Database = {
           rating?: number | null
           updated_at?: string
           user_id: string
+          zone?: string | null
         }
         Update: {
           attendance?: number | null
@@ -59,6 +61,7 @@ export type Database = {
           rating?: number | null
           updated_at?: string
           user_id?: string
+          zone?: string | null
         }
         Relationships: []
       }

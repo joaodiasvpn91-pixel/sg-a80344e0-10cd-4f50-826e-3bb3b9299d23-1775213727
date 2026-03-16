@@ -1,4 +1,4 @@
-import { Settings, Edit, Trophy, Target, Gamepad2, Star, MessageCircle, LogOut } from "lucide-react";
+import { Settings, Edit, Trophy, Target, Gamepad2, Star, MessageCircle, LogOut, MapPin } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -87,7 +87,7 @@ const Profile = () => {
       </div>
 
       <div className="mt-5 px-4">
-        <Card className="p-4">
+        <Card className="p-4 space-y-4">
           <div className="flex items-center justify-between">
             <div>
               <h3 className="font-semibold text-card-foreground">Disponibilidade</h3>
@@ -96,6 +96,16 @@ const Profile = () => {
             <div className="h-7 w-12 rounded-full bg-primary p-0.5">
               <div className="h-6 w-6 translate-x-5 rounded-full bg-primary-foreground shadow-sm transition-transform" />
             </div>
+          </div>
+          <div className="border-t border-border pt-3">
+            <div className="flex items-center gap-2 text-sm text-muted-foreground mb-2">
+              <MapPin className="h-4 w-4 text-primary" />
+              <span className="font-medium text-card-foreground">Zona de jogo</span>
+            </div>
+            <p className="text-xs text-muted-foreground">Define a tua zona para que outros jogadores te encontrem mais facilmente.</p>
+            <Button size="sm" variant="outline" className="mt-2 gap-1.5 text-xs">
+              <MapPin className="h-3.5 w-3.5" /> Definir zona
+            </Button>
           </div>
         </Card>
       </div>

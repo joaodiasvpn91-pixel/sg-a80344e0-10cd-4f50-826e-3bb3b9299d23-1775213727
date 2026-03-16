@@ -8,6 +8,7 @@ export interface Player {
   goals: number;
   attendance: number;
   behavior: number;
+  zone: string;
   available: boolean;
 }
 
@@ -40,14 +41,14 @@ export interface Group {
 }
 
 export const players: Player[] = [
-  { id: "1", name: "Ricardo Silva", avatar: "RS", position: "Avançado", rating: 4.5, gamesPlayed: 32, goals: 18, attendance: 95, behavior: 5, available: true },
-  { id: "2", name: "Bruno Costa", avatar: "BC", position: "Médio", rating: 4.2, gamesPlayed: 28, goals: 7, attendance: 82, behavior: 4, available: true },
-  { id: "3", name: "Miguel Santos", avatar: "MS", position: "Defesa", rating: 3.8, gamesPlayed: 45, goals: 2, attendance: 60, behavior: 3, available: false },
-  { id: "4", name: "João Ferreira", avatar: "JF", position: "Guarda-redes", rating: 4.7, gamesPlayed: 50, goals: 0, attendance: 98, behavior: 5, available: true },
-  { id: "5", name: "André Lopes", avatar: "AL", position: "Avançado", rating: 4.0, gamesPlayed: 22, goals: 12, attendance: 70, behavior: 4, available: true },
-  { id: "6", name: "Tiago Martins", avatar: "TM", position: "Médio", rating: 3.9, gamesPlayed: 18, goals: 5, attendance: 45, behavior: 2, available: false },
-  { id: "7", name: "Pedro Almeida", avatar: "PA", position: "Defesa", rating: 4.3, gamesPlayed: 40, goals: 3, attendance: 88, behavior: 5, available: true },
-  { id: "8", name: "Rui Oliveira", avatar: "RO", position: "Lateral", rating: 4.1, gamesPlayed: 35, goals: 6, attendance: 75, behavior: 3, available: true },
+  { id: "1", name: "Ricardo Silva", avatar: "RS", position: "Avançado", rating: 4.5, gamesPlayed: 32, goals: 18, attendance: 95, behavior: 5, zone: "Lisboa - Benfica", available: true },
+  { id: "2", name: "Bruno Costa", avatar: "BC", position: "Médio", rating: 4.2, gamesPlayed: 28, goals: 7, attendance: 82, behavior: 4, zone: "Lisboa - Lumiar", available: true },
+  { id: "3", name: "Miguel Santos", avatar: "MS", position: "Defesa", rating: 3.8, gamesPlayed: 45, goals: 2, attendance: 60, behavior: 3, zone: "Amadora", available: false },
+  { id: "4", name: "João Ferreira", avatar: "JF", position: "Guarda-redes", rating: 4.7, gamesPlayed: 50, goals: 0, attendance: 98, behavior: 5, zone: "Lisboa - Alvalade", available: true },
+  { id: "5", name: "André Lopes", avatar: "AL", position: "Avançado", rating: 4.0, gamesPlayed: 22, goals: 12, attendance: 70, behavior: 4, zone: "Oeiras", available: true },
+  { id: "6", name: "Tiago Martins", avatar: "TM", position: "Médio", rating: 3.9, gamesPlayed: 18, goals: 5, attendance: 45, behavior: 2, zone: "Sintra", available: false },
+  { id: "7", name: "Pedro Almeida", avatar: "PA", position: "Defesa", rating: 4.3, gamesPlayed: 40, goals: 3, attendance: 88, behavior: 5, zone: "Lisboa - Parque das Nações", available: true },
+  { id: "8", name: "Rui Oliveira", avatar: "RO", position: "Lateral", rating: 4.1, gamesPlayed: 35, goals: 6, attendance: 75, behavior: 3, zone: "Cascais", available: true },
 ];
 
 export const games: Game[] = [
