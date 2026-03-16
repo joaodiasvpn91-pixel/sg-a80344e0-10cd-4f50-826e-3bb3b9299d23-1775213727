@@ -9,12 +9,17 @@ export interface Player {
   available: boolean;
 }
 
+export type GameFormat = "5v5" | "7v7" | "11v11";
+export type VenueType = "sintético" | "pavilhão" | "campo";
+
 export interface Game {
   id: string;
   title: string;
   date: string;
   time: string;
   location: string;
+  format: GameFormat;
+  venueType: VenueType;
   playersNeeded: number;
   playersConfirmed: number;
   maxPlayers: number;
