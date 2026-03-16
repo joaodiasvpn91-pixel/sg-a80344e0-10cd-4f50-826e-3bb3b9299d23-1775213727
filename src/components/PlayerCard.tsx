@@ -44,6 +44,11 @@ const PlayerCard = ({ player }: PlayerCardProps) => {
             <Star className="h-3 w-3 fill-warning text-warning" /> {player.rating}
           </span>
         </div>
+        {player.zone && (
+          <div className="mt-0.5 flex items-center gap-1 text-[10px] text-muted-foreground">
+            <MapPin className="h-3 w-3" /> {player.zone}
+          </div>
+        )}
         <div className="mt-1 flex items-center gap-3 text-[10px]">
           <span className={`flex items-center gap-0.5 ${getAttendanceColor(player.attendance)}`}>
             <CalendarCheck className="h-3 w-3" /> {player.attendance}%
