@@ -1,4 +1,4 @@
-import { Settings, Edit, Trophy, Target, Gamepad2, Star, MessageCircle, LogOut } from "lucide-react";
+import { Settings, Edit, Trophy, Target, Gamepad2, Star, MessageCircle, LogOut, MapPin } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
