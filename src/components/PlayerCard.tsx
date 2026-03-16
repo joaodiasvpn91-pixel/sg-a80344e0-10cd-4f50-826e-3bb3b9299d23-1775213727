@@ -1,4 +1,4 @@
-import { Star, CalendarCheck, ShieldCheck } from "lucide-react";
+import { Star, CalendarCheck, ShieldCheck, MapPin } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { motion } from "framer-motion";
