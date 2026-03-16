@@ -16,8 +16,10 @@ export type Database = {
     Tables: {
       profiles: {
         Row: {
+          attendance: number | null
           available: boolean | null
           avatar_url: string | null
+          behavior: number | null
           created_at: string
           display_name: string | null
           games_played: number | null
@@ -29,8 +31,10 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          attendance?: number | null
           available?: boolean | null
           avatar_url?: string | null
+          behavior?: number | null
           created_at?: string
           display_name?: string | null
           games_played?: number | null
@@ -42,8 +46,10 @@ export type Database = {
           user_id: string
         }
         Update: {
+          attendance?: number | null
           available?: boolean | null
           avatar_url?: string | null
+          behavior?: number | null
           created_at?: string
           display_name?: string | null
           games_played?: number | null
