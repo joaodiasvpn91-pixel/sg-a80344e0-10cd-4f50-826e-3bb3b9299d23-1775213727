@@ -1,4 +1,4 @@
-import { Star } from "lucide-react";
+import { Star, CalendarCheck, ShieldCheck } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { motion } from "framer-motion";
@@ -8,7 +8,21 @@ interface PlayerCardProps {
   player: Player;
 }
 
+const getBehaviorLabel = (val: number) => {
+  if (val >= 4) return { label: "Exemplar", className: "text-success" };
+  if (val >= 3) return { label: "Bom", className: "text-primary" };
+  return { label: "Regular", className: "text-warning" };
+};
+
+const getAttendanceColor = (val: number) => {
+  if (val >= 80) return "text-success";
+  if (val >= 50) return "text-warning";
+  return "text-destructive";
+};
+
 const PlayerCard = ({ player }: PlayerCardProps) => {
+  const behavior = getBehaviorLabel(player.behavior);
+
   return (
     <motion.div
       whileTap={{ scale: 0.97 }}
@@ -29,7 +43,15 @@ const PlayerCard = ({ player }: PlayerCardProps) => {
           <span className="flex items-center gap-0.5">
             <Star className="h-3 w-3 fill-warning text-warning" /> {player.rating}
           </span>
-          <span>{player.gamesPlayed} jogos</span>
+        </div>
+        <div className="mt-1 flex items-center gap-3 text-[10px]">
+          <span className={`flex items-center gap-0.5 ${getAttendanceColor(player.attendance)}`}>
+            <CalendarCheck className="h-3 w-3" /> {player.attendance}%
+          </span>
+          <span className={`flex items-center gap-0.5 ${behavior.className}`}>
+            <ShieldCheck className="h-3 w-3" /> {behavior.label}
+          </span>
+          <span className="text-muted-foreground">{player.gamesPlayed} jogos</span>
         </div>
       </div>
       <div className="text-right">
