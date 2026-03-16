@@ -8,6 +8,7 @@ export interface Player {
   goals: number;
   attendance: number;
   behavior: number;
+  zone: string;
   available: boolean;
 }
 
