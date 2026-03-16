@@ -6,6 +6,8 @@ export interface Player {
   rating: number;
   gamesPlayed: number;
   goals: number;
+  attendance: number;
+  behavior: number;
   available: boolean;
 }
 
