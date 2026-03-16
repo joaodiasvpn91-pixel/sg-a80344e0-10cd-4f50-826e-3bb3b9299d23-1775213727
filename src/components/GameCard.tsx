@@ -60,8 +60,14 @@ const GameCard = ({ game, compact }: GameCardProps) => {
           </div>
         </div>
         <div className="p-4">
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <MapPin className="h-4 w-4" /> {game.location}
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+              <MapPin className="h-4 w-4" /> {game.location}
+            </div>
+            <div className="flex items-center gap-1.5">
+              <Badge variant="outline" className="text-[10px] px-1.5 py-0.5 font-semibold">{game.format}</Badge>
+              <span className="text-[10px] text-muted-foreground capitalize">{game.venueType}</span>
+            </div>
           </div>
           <div className="mt-3 flex items-center justify-between">
             <div className="flex items-center gap-2 text-sm">

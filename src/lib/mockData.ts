@@ -49,10 +49,10 @@ export const players: Player[] = [
 ];
 
 export const games: Game[] = [
-  { id: "1", title: "Partida de Quarta", date: "2026-03-18", time: "20:00", location: "Campo Municipal", playersNeeded: 4, playersConfirmed: 10, maxPlayers: 14, organizer: players[0], status: "open" },
-  { id: "2", title: "Torneio Relâmpago", date: "2026-03-21", time: "16:00", location: "Sintético da Luz", playersNeeded: 0, playersConfirmed: 20, maxPlayers: 20, organizer: players[3], status: "full" },
-  { id: "3", title: "Partida de Domingo", date: "2026-03-22", time: "10:00", location: "Campo do Parque", playersNeeded: 6, playersConfirmed: 8, maxPlayers: 14, organizer: players[1], status: "open" },
-  { id: "4", title: "Treino Aberto", date: "2026-03-25", time: "19:00", location: "Pavilhão Central", playersNeeded: 8, playersConfirmed: 2, maxPlayers: 10, organizer: players[4], status: "open" },
+  { id: "1", title: "Partida de Quarta", date: "2026-03-18", time: "20:00", location: "Campo Municipal", format: "11v11", venueType: "campo", playersNeeded: 4, playersConfirmed: 18, maxPlayers: 22, organizer: players[0], status: "open" },
+  { id: "2", title: "Torneio Relâmpago", date: "2026-03-21", time: "16:00", location: "Sintético da Luz", format: "5v5", venueType: "sintético", playersNeeded: 0, playersConfirmed: 10, maxPlayers: 10, organizer: players[3], status: "full" },
+  { id: "3", title: "Partida de Domingo", date: "2026-03-22", time: "10:00", location: "Campo do Parque", format: "7v7", venueType: "campo", playersNeeded: 4, playersConfirmed: 10, maxPlayers: 14, organizer: players[1], status: "open" },
+  { id: "4", title: "Treino Aberto", date: "2026-03-25", time: "19:00", location: "Pavilhão Central", format: "5v5", venueType: "pavilhão", playersNeeded: 8, playersConfirmed: 2, maxPlayers: 10, organizer: players[4], status: "open" },
 ];
 
 export const groups: Group[] = [
