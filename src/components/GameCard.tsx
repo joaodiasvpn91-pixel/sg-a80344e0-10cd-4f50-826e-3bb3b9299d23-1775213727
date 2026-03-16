@@ -37,6 +37,7 @@ const GameCard = ({ game, compact }: GameCardProps) => {
             </div>
           </div>
           <div className="flex items-center gap-2">
+            <Badge variant="outline" className="text-[10px] px-1.5 py-0.5">{game.format}</Badge>
             <Badge className={status.className}>{status.label}</Badge>
             <ChevronRight className="h-4 w-4 text-muted-foreground" />
           </div>
