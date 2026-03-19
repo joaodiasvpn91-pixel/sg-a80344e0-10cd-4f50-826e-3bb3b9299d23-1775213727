@@ -9,9 +9,14 @@ import { useAuth } from "@/contexts/AuthContext";
 import { motion } from "framer-motion";
 
 const Index = () => {
+  const [zoneFilter, setZoneFilter] = useState<string>("all");
   const { user } = useAuth();
   const upcomingGames = games.filter((g) => g.status === "open").slice(0, 2);
-  const availablePlayers = players.filter((p) => p.available).slice(0, 4);
+  const allAvailable = players.filter((p) => p.available);
+  const zones = useMemo(() => [...new Set(allAvailable.map((p) => p.zone).filter(Boolean))], []);
+  const availablePlayers = zoneFilter === "all"
+    ? allAvailable.slice(0, 6)
+    : allAvailable.filter((p) => p.zone === zoneFilter);
   const displayName = user?.user_metadata?.display_name || user?.email?.split("@")[0] || "Jogador";
 
   return (
