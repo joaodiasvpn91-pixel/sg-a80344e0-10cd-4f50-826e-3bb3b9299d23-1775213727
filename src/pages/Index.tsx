@@ -1,5 +1,7 @@
-import { Plus, Bell, Search } from "lucide-react";
+import { Plus, Bell, Search, Filter } from "lucide-react";
+import { useState, useMemo } from "react";
 import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import GameCard from "@/components/GameCard";
 import PlayerCard from "@/components/PlayerCard";
 import { games, players } from "@/lib/mockData";
