@@ -103,6 +103,20 @@ const Index = () => {
               {availablePlayers.length} online
             </span>
           </div>
+          <div className="mt-2">
+            <Select value={zoneFilter} onValueChange={setZoneFilter}>
+              <SelectTrigger className="h-8 text-xs">
+                <Filter className="mr-1.5 h-3 w-3 text-muted-foreground" />
+                <SelectValue placeholder="Filtrar por zona" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Todas as zonas</SelectItem>
+                {zones.map((zone) => (
+                  <SelectItem key={zone} value={zone!}>{zone}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
           <div className="mt-2 space-y-2">
             {availablePlayers.map((player, i) => (
               <motion.div
