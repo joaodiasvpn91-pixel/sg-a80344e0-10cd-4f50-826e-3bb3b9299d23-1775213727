@@ -1,5 +1,7 @@
-import { Plus, Bell, Search } from "lucide-react";
+import { Plus, Bell, Search, Filter } from "lucide-react";
+import { useState, useMemo } from "react";
 import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import GameCard from "@/components/GameCard";
 import PlayerCard from "@/components/PlayerCard";
 import { games, players } from "@/lib/mockData";
@@ -7,9 +9,14 @@ import { useAuth } from "@/contexts/AuthContext";
 import { motion } from "framer-motion";
 
 const Index = () => {
+  const [zoneFilter, setZoneFilter] = useState<string>("all");
   const { user } = useAuth();
   const upcomingGames = games.filter((g) => g.status === "open").slice(0, 2);
-  const availablePlayers = players.filter((p) => p.available).slice(0, 4);
+  const allAvailable = players.filter((p) => p.available);
+  const zones = useMemo(() => [...new Set(allAvailable.map((p) => p.zone).filter(Boolean))], []);
+  const availablePlayers = zoneFilter === "all"
+    ? allAvailable.slice(0, 6)
+    : allAvailable.filter((p) => p.zone === zoneFilter);
   const displayName = user?.user_metadata?.display_name || user?.email?.split("@")[0] || "Jogador";
 
   return (
@@ -95,6 +102,20 @@ const Index = () => {
             <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
               {availablePlayers.length} online
             </span>
+          </div>
+          <div className="mt-2">
+            <Select value={zoneFilter} onValueChange={setZoneFilter}>
+              <SelectTrigger className="h-8 text-xs">
+                <Filter className="mr-1.5 h-3 w-3 text-muted-foreground" />
+                <SelectValue placeholder="Filtrar por zona" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Todas as zonas</SelectItem>
+                {zones.map((zone) => (
+                  <SelectItem key={zone} value={zone!}>{zone}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
           <div className="mt-2 space-y-2">
             {availablePlayers.map((player, i) => (
