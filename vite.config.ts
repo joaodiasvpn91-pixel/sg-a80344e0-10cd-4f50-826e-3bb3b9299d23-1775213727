@@ -23,8 +23,8 @@ export default defineConfig(({ mode }) => ({
         navigateFallbackDenylist: [/^\/~oauth/],
       },
       manifest: {
-        name: "Partidas - Futebol",
-        short_name: "Partidas",
+        name: "Matchday",
+        short_name: "Matchday",
         description: "Organiza as tuas partidas de futebol",
         theme_color: "#1a8a4a",
         background_color: "#f5f7f5",

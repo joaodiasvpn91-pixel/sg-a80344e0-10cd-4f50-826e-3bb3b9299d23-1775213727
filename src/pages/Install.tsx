@@ -46,7 +46,7 @@ const Install = () => {
         <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-2xl gradient-sporty">
           <Smartphone className="h-10 w-10 text-primary-foreground" />
         </div>
-        <h1 className="font-display text-2xl text-foreground">Instalar Partidas</h1>
+        <h1 className="font-display text-2xl text-foreground">Instalar Matchday</h1>
         <p className="mt-2 text-sm text-muted-foreground">
           Adiciona a app ao teu telemóvel para acesso rápido
         </p>
