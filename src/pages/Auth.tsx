@@ -46,7 +46,7 @@ const Auth = () => {
         animate={{ opacity: 1, y: 0 }}
         className="mb-8 text-center"
       >
-        <h1 className="font-display text-3xl text-primary">⚽ Partidas</h1>
+        <h1 className="font-display text-3xl text-primary">⚽ Matchday</h1>
         <p className="mt-2 text-sm text-muted-foreground">Organiza as tuas partidas de futebol</p>
       </motion.div>
 
