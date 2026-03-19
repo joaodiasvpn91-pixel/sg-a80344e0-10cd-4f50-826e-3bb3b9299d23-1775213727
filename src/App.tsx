@@ -10,6 +10,7 @@ import Games from "./pages/Games";
 import Groups from "./pages/Groups";
 import Profile from "./pages/Profile";
 import Auth from "./pages/Auth";
+import Install from "./pages/Install";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
