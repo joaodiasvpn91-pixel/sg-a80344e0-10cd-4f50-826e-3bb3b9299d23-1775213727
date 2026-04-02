@@ -15,9 +15,10 @@ export interface AuthError {
 
 // Dynamic URL Helper
 const getURL = () => {
-  let url = import.meta.env.VITE_SITE_URL ?? 
-           (import.meta.env as any).NEXT_PUBLIC_SITE_URL ?? 
-           (import.meta.env as any).NEXT_PUBLIC_VERCEL_URL ?? 
+  const env = import.meta.env as Record<string, string | undefined>;
+  let url = env.VITE_SITE_URL ?? 
+           env.NEXT_PUBLIC_SITE_URL ?? 
+           env.NEXT_PUBLIC_VERCEL_URL ?? 
            'http://localhost:3000'
   
   // Handle undefined or null url
