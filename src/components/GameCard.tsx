@@ -1,105 +1,224 @@
-import { MapPin, Clock, Users, ChevronRight } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
-import { motion } from "framer-motion";
-import type { Game } from "@/lib/mockData";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import {
+  MapPin,
+  Calendar,
+  Users,
+  DollarSign,
+  MessageCircle,
+  UserPlus,
+  UserMinus,
+  Clock,
+} from "lucide-react";
+import { format } from "date-fns";
+import { useState } from "react";
+import { useAuth } from "@/contexts/AuthContext";
+import { joinGame, leaveGame, checkUserGameStatus } from "@/services/gameService";
+import { toast } from "@/hooks/use-toast";
 
 interface GameCardProps {
-  game: Game;
-  compact?: boolean;
+  id: string;
+  sport_type: string;
+  location: string;
+  date_time: string;
+  current_player_count: number;
+  max_players: number;
+  price_per_person: number;
+  whatsapp_link?: string | null;
+  onUpdate?: () => void;
 }
 
-const GameCard = ({ game, compact }: GameCardProps) => {
-  const statusConfig = {
-    open: { label: "Aberto", className: "bg-primary text-primary-foreground" },
-    full: { label: "Completo", className: "bg-secondary text-secondary-foreground" },
-    completed: { label: "Terminado", className: "bg-muted text-muted-foreground" },
+export const GameCard = ({
+  id,
+  sport_type,
+  location,
+  date_time,
+  current_player_count,
+  max_players,
+  price_per_person,
+  whatsapp_link,
+  onUpdate,
+}: GameCardProps) => {
+  const { user } = useAuth();
+  const [isInGame, setIsInGame] = useState(false);
+  const [isOnWaitingList, setIsOnWaitingList] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+
+  const isFull = current_player_count >= max_players;
+  const spotsLeft = max_players - current_player_count;
+
+  // Load user status on mount
+  useState(() => {
+    if (user) {
+      checkUserGameStatus(id, user.id).then((status) => {
+        setIsInGame(status.isInGame);
+        setIsOnWaitingList(status.isOnWaitingList);
+      });
+    }
+  });
+
+  const handleJoin = async () => {
+    if (!user) {
+      toast({
+        title: "Authentication required",
+        description: "Please sign in to join a game",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setIsLoading(true);
+    const result = await joinGame(id, user.id);
+    setIsLoading(false);
+
+    if (result.success) {
+      toast({
+        title: "Success!",
+        description: result.message,
+      });
+      setIsInGame(!result.isWaitingList);
+      setIsOnWaitingList(result.isWaitingList);
+      onUpdate?.();
+    } else {
+      toast({
+        title: "Error",
+        description: result.message,
+        variant: "destructive",
+      });
+    }
   };
-  const status = statusConfig[game.status];
 
-  const dateObj = new Date(game.date);
-  const dayName = dateObj.toLocaleDateString("pt-PT", { weekday: "short" });
-  const dayNum = dateObj.getDate();
+  const handleLeave = async () => {
+    if (!user) return;
 
-  if (compact) {
-    return (
-      <motion.div whileTap={{ scale: 0.98 }}>
-        <Card className="flex items-center gap-3 p-3">
-          <div className="flex h-12 w-12 flex-col items-center justify-center rounded-lg bg-primary/10">
-            <span className="text-[10px] font-semibold uppercase text-primary">{dayName}</span>
-            <span className="text-lg font-bold leading-tight text-primary">{dayNum}</span>
-          </div>
-          <div className="flex-1 min-w-0">
-            <p className="truncate font-semibold text-card-foreground">{game.title}</p>
-            <div className="flex items-center gap-2 text-xs text-muted-foreground">
-              <Clock className="h-3 w-3" /> {game.time}
-              <MapPin className="h-3 w-3 ml-1" /> {game.location}
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
-            <Badge variant="outline" className="text-[10px] px-1.5 py-0.5">{game.format}</Badge>
-            <Badge className={status.className}>{status.label}</Badge>
-            <ChevronRight className="h-4 w-4 text-muted-foreground" />
-          </div>
-        </Card>
-      </motion.div>
-    );
-  }
+    setIsLoading(true);
+    const result = await leaveGame(id, user.id);
+    setIsLoading(false);
+
+    if (result.success) {
+      toast({
+        title: "Success!",
+        description: result.message,
+      });
+      setIsInGame(false);
+      setIsOnWaitingList(false);
+      onUpdate?.();
+    } else {
+      toast({
+        title: "Error",
+        description: result.message,
+        variant: "destructive",
+      });
+    }
+  };
+
+  const getSportIcon = () => {
+    switch (sport_type.toLowerCase()) {
+      case "football":
+      case "soccer":
+        return "⚽";
+      case "basketball":
+        return "🏀";
+      case "volleyball":
+        return "🏐";
+      default:
+        return "🎯";
+    }
+  };
 
   return (
-    <motion.div whileTap={{ scale: 0.98 }}>
-      <Card className="overflow-hidden">
-        <div className="gradient-sporty p-4 text-primary-foreground">
-          <div className="flex items-start justify-between">
-            <div>
-              <h3 className="font-display text-lg font-bold">{game.title}</h3>
-              <div className="mt-1 flex items-center gap-2 text-sm opacity-90">
-                <Clock className="h-3.5 w-3.5" /> {dayName}, {dayNum} · {game.time}
-              </div>
+    <Card className="p-4 bg-zinc-900 border-zinc-800 hover:border-zinc-700 transition-colors">
+      <div className="flex items-start justify-between mb-3">
+        <div className="flex items-center gap-2">
+          <span className="text-2xl">{getSportIcon()}</span>
+          <div>
+            <h3 className="font-semibold text-white capitalize">{sport_type}</h3>
+            <div className="flex items-center gap-1 text-xs text-zinc-400">
+              <Clock className="w-3 h-3" />
+              {format(new Date(date_time), "MMM dd, HH:mm")}
             </div>
-            <Badge className={`${status.className} border-0`}>{status.label}</Badge>
           </div>
         </div>
-        <div className="p-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 text-sm text-muted-foreground">
-              <MapPin className="h-4 w-4" /> {game.location}
-            </div>
-            <div className="flex items-center gap-1.5">
-              <Badge variant="outline" className="text-[10px] px-1.5 py-0.5 font-semibold">{game.format}</Badge>
-              <span className="text-[10px] text-muted-foreground capitalize">{game.venueType}</span>
-            </div>
-          </div>
-          <div className="mt-3 flex items-center justify-between">
-            <div className="flex items-center gap-2 text-sm">
-              <Users className="h-4 w-4 text-primary" />
-              <span className="font-medium text-card-foreground">
-                {game.playersConfirmed}/{game.maxPlayers}
-              </span>
-              {game.playersNeeded > 0 && (
-                <span className="text-energy font-semibold">
-                  · Faltam {game.playersNeeded}!
-                </span>
-              )}
-            </div>
-            <span className="text-xs text-muted-foreground">por {game.organizer.name}</span>
-          </div>
-          {game.status === "open" && (
-            <div className="mt-3">
-              <div className="h-2 overflow-hidden rounded-full bg-muted">
-                <motion.div
-                  className="h-full rounded-full bg-primary"
-                  initial={{ width: 0 }}
-                  animate={{ width: `${(game.playersConfirmed / game.maxPlayers) * 100}%` }}
-                  transition={{ duration: 0.8, ease: "easeOut" }}
-                />
-              </div>
-            </div>
-          )}
+        {isFull && !isInGame ? (
+          <Badge variant="destructive" className="text-xs">
+            Full
+          </Badge>
+        ) : (
+          <Badge variant="secondary" className="text-xs bg-emerald-500/20 text-emerald-400 border-emerald-500/30">
+            {spotsLeft} spot{spotsLeft !== 1 ? "s" : ""} left
+          </Badge>
+        )}
+      </div>
+
+      <div className="space-y-2 mb-4 text-sm text-zinc-300">
+        <div className="flex items-center gap-2">
+          <MapPin className="w-4 h-4 text-zinc-500" />
+          <span>{location}</span>
         </div>
-      </Card>
-    </motion.div>
+
+        <div className="flex items-center gap-2">
+          <Calendar className="w-4 h-4 text-zinc-500" />
+          <span>{format(new Date(date_time), "EEEE, MMMM dd, yyyy")}</span>
+        </div>
+
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <Users className="w-4 h-4 text-zinc-500" />
+            <span>
+              {current_player_count}/{max_players} players
+            </span>
+          </div>
+
+          <div className="flex items-center gap-2 font-semibold text-emerald-400">
+            <DollarSign className="w-4 h-4" />
+            <span>{price_per_person}</span>
+          </div>
+        </div>
+      </div>
+
+      <div className="flex gap-2">
+        {isInGame ? (
+          <Button
+            onClick={handleLeave}
+            disabled={isLoading}
+            variant="destructive"
+            className="flex-1"
+            size="sm"
+          >
+            <UserMinus className="w-4 h-4 mr-2" />
+            Leave Game
+          </Button>
+        ) : isOnWaitingList ? (
+          <Button disabled className="flex-1 bg-amber-600/20 text-amber-400 border-amber-600/30" size="sm">
+            <Clock className="w-4 h-4 mr-2" />
+            On Waiting List
+          </Button>
+        ) : (
+          <Button
+            onClick={handleJoin}
+            disabled={isLoading}
+            className="flex-1 bg-emerald-600 hover:bg-emerald-700"
+            size="sm"
+          >
+            <UserPlus className="w-4 h-4 mr-2" />
+            {isFull ? "Join Waiting List" : "Join Game"}
+          </Button>
+        )}
+
+        {whatsapp_link && (
+          <Button
+            variant="outline"
+            size="sm"
+            className="border-zinc-700 hover:bg-zinc-800"
+            asChild
+          >
+            <a href={whatsapp_link} target="_blank" rel="noopener noreferrer">
+              <MessageCircle className="w-4 h-4" />
+            </a>
+          </Button>
+        )}
+      </div>
+    </Card>
   );
 };
-
-export default GameCard;

@@ -1,67 +1,83 @@
-import { Plus, Filter } from "lucide-react";
+import { useEffect, useState } from "react";
+import { GameCard } from "@/components/GameCard";
 import { Button } from "@/components/ui/button";
-import GameCard from "@/components/GameCard";
-import { games } from "@/lib/mockData";
-import { motion } from "framer-motion";
-import { useState } from "react";
-
-type StatusFilter = "all" | "open" | "full" | "completed";
+import { Plus, Loader2 } from "lucide-react";
+import { fetchGames, type GameWithPlayers } from "@/services/gameService";
+import { toast } from "@/hooks/use-toast";
 
 const Games = () => {
-  const [filter, setFilter] = useState<StatusFilter>("all");
+  const [games, setGames] = useState<GameWithPlayers[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
 
-  const filters: { key: StatusFilter; label: string }[] = [
-    { key: "all", label: "Todas" },
-    { key: "open", label: "Abertas" },
-    { key: "full", label: "Completas" },
-  ];
+  const loadGames = async () => {
+    setIsLoading(true);
+    try {
+      const data = await fetchGames();
+      setGames(data);
+    } catch (error) {
+      console.error("Error loading games:", error);
+      toast({
+        title: "Error",
+        description: "Failed to load games",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
-  const filtered = filter === "all" ? games : games.filter((g) => g.status === filter);
+  useEffect(() => {
+    loadGames();
+  }, []);
 
   return (
-    <div className="min-h-screen pb-20">
-      <div className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur-lg px-4 pb-3 pt-6">
-        <div className="flex items-center justify-between">
-          <h1 className="font-display text-xl text-foreground">Partidas</h1>
-          <Button size="icon" variant="ghost">
-            <Filter className="h-5 w-5 text-muted-foreground" />
-          </Button>
+    <div className="pb-20">
+      <div className="flex items-center justify-between mb-6">
+        <div>
+          <h1 className="text-2xl font-bold text-white">Available Games</h1>
+          <p className="text-sm text-zinc-400 mt-1">
+            {games.length} game{games.length !== 1 ? "s" : ""} available
+          </p>
         </div>
-        <div className="mt-3 flex gap-2">
-          {filters.map((f) => (
-            <button
-              key={f.key}
-              onClick={() => setFilter(f.key)}
-              className={`rounded-full px-4 py-1.5 text-xs font-medium transition-all ${
-                filter === f.key
-                  ? "bg-primary text-primary-foreground"
-                  : "bg-muted text-muted-foreground"
-              }`}
-            >
-              {f.label}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div className="space-y-4 px-4 pt-4">
-        {filtered.map((game, i) => (
-          <motion.div
-            key={game.id}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: i * 0.08 }}
-          >
-            <GameCard game={game} />
-          </motion.div>
-        ))}
-      </div>
-
-      <div className="fixed bottom-20 right-4 z-40">
-        <Button size="icon" className="h-14 w-14 rounded-full gradient-sporty shadow-xl border-0 text-primary-foreground">
-          <Plus className="h-6 w-6" />
+        <Button
+          size="sm"
+          className="bg-emerald-600 hover:bg-emerald-700"
+        >
+          <Plus className="w-4 h-4 mr-2" />
+          Create
         </Button>
       </div>
+
+      {isLoading ? (
+        <div className="flex items-center justify-center py-12">
+          <Loader2 className="w-8 h-8 animate-spin text-zinc-500" />
+        </div>
+      ) : games.length === 0 ? (
+        <div className="text-center py-12">
+          <p className="text-zinc-400 mb-4">No games available yet</p>
+          <Button className="bg-emerald-600 hover:bg-emerald-700">
+            <Plus className="w-4 h-4 mr-2" />
+            Create First Game
+          </Button>
+        </div>
+      ) : (
+        <div className="space-y-4">
+          {games.map((game) => (
+            <GameCard
+              key={game.id}
+              id={game.id}
+              sport_type={game.sport_type}
+              location={game.location}
+              date_time={game.date_time}
+              current_player_count={game.current_player_count}
+              max_players={game.max_players}
+              price_per_person={game.price_per_person}
+              whatsapp_link={game.whatsapp_link}
+              onUpdate={loadGames}
+            />
+          ))}
+        </div>
+      )}
     </div>
   );
 };

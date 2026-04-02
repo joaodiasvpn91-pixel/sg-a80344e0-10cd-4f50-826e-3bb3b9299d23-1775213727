@@ -1,136 +1,142 @@
-import { Plus, Bell, Search, Filter } from "lucide-react";
-import { useState, useMemo } from "react";
 import { Button } from "@/components/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import GameCard from "@/components/GameCard";
-import PlayerCard from "@/components/PlayerCard";
-import { games, players } from "@/lib/mockData";
+import { GameCard } from "@/components/GameCard";
+import { Calendar, TrendingUp, Users, Award } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
-import { motion } from "framer-motion";
+import { useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { fetchGames, type GameWithPlayers } from "@/services/gameService";
 
 const Index = () => {
-  const [zoneFilter, setZoneFilter] = useState<string>("all");
   const { user } = useAuth();
-  const upcomingGames = games.filter((g) => g.status === "open").slice(0, 2);
-  const allAvailable = players.filter((p) => p.available);
-  const zones = useMemo(() => [...new Set(allAvailable.map((p) => p.zone).filter(Boolean))], []);
-  const availablePlayers = zoneFilter === "all"
-    ? allAvailable.slice(0, 6)
-    : allAvailable.filter((p) => p.zone === zoneFilter);
-  const displayName = user?.user_metadata?.display_name || user?.email?.split("@")[0] || "Jogador";
+  const navigate = useNavigate();
+  const [featuredGames, setFeaturedGames] = useState<GameWithPlayers[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const loadFeaturedGames = async () => {
+      try {
+        const games = await fetchGames();
+        // Show only next 3 upcoming games
+        setFeaturedGames(games.slice(0, 3));
+      } catch (error) {
+        console.error("Error loading featured games:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    loadFeaturedGames();
+  }, []);
+
+  const stats = [
+    { icon: Calendar, label: "Games This Week", value: "12" },
+    { icon: Users, label: "Active Players", value: "248" },
+    { icon: TrendingUp, label: "Avg Attendance", value: "92%" },
+    { icon: Award, label: "Top Scorer", value: "João S." },
+  ];
 
   return (
-    <div className="min-h-screen pb-20">
-      {/* Header */}
-      <div className="gradient-sporty px-4 pb-8 pt-6">
-        <div className="flex items-center justify-between">
-          <div>
-            <p className="text-sm text-primary-foreground/80">Olá,</p>
-            <h1 className="font-display text-xl text-primary-foreground">{displayName}! ⚽</h1>
-          </div>
-          <div className="flex gap-2">
-            <Button size="icon" variant="ghost" className="text-primary-foreground/80 hover:text-primary-foreground hover:bg-primary-foreground/10">
-              <Search className="h-5 w-5" />
-            </Button>
-            <Button size="icon" variant="ghost" className="relative text-primary-foreground/80 hover:text-primary-foreground hover:bg-primary-foreground/10">
-              <Bell className="h-5 w-5" />
-              <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-secondary" />
-            </Button>
-          </div>
-        </div>
-
-        {/* Quick stats */}
-        <div className="mt-5 grid grid-cols-3 gap-3">
-          {[
-            { label: "Partidas", value: "0" },
-            { label: "Golos", value: "0" },
-            { label: "Rating", value: "3.0⭐" },
-          ].map((stat) => (
-            <motion.div
-              key={stat.label}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="rounded-xl bg-primary-foreground/10 px-3 py-2.5 text-center backdrop-blur-sm"
-            >
-              <p className="text-lg font-bold text-primary-foreground">{stat.value}</p>
-              <p className="text-[10px] text-primary-foreground/70">{stat.label}</p>
-            </motion.div>
-          ))}
-        </div>
-      </div>
-
-      <div className="px-4">
-        {/* Upcoming games */}
-        <div className="mt-5">
-          <div className="flex items-center justify-between">
-            <h2 className="font-display text-base text-foreground">Próximas Partidas</h2>
-            <Button variant="ghost" size="sm" className="text-xs text-primary">
-              Ver todas
-            </Button>
-          </div>
-          <div className="mt-2 space-y-3">
-            {upcomingGames.map((game, i) => (
-              <motion.div
-                key={game.id}
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: i * 0.1 }}
-              >
-                <GameCard game={game} />
-              </motion.div>
-            ))}
-          </div>
-        </div>
-
-        {/* CTA */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: 0.3 }}
-          className="mt-5"
-        >
-          <Button className="w-full gap-2 gradient-sporty border-0 text-primary-foreground shadow-lg" size="lg">
-            <Plus className="h-5 w-5" />
-            Criar Nova Partida
+    <div className="pb-20">
+      {/* Hero Section */}
+      <div className="text-center mb-8">
+        <h1 className="text-4xl font-bold text-white mb-2">
+          Conexão
+        </h1>
+        <p className="text-zinc-400 mb-6">
+          Connect with players and join the game
+        </p>
+        {!user && (
+          <Button
+            onClick={() => navigate("/auth")}
+            className="bg-emerald-600 hover:bg-emerald-700"
+          >
+            Get Started
           </Button>
-        </motion.div>
+        )}
+      </div>
 
-        {/* Available players */}
-        <div className="mt-6">
-          <div className="flex items-center justify-between">
-            <h2 className="font-display text-base text-foreground">Jogadores Disponíveis</h2>
-            <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
-              {availablePlayers.length} online
-            </span>
+      {/* Stats Grid */}
+      <div className="grid grid-cols-2 gap-4 mb-8">
+        {stats.map((stat, index) => (
+          <div
+            key={index}
+            className="bg-zinc-900 border border-zinc-800 rounded-lg p-4"
+          >
+            <stat.icon className="w-6 h-6 text-emerald-500 mb-2" />
+            <p className="text-2xl font-bold text-white">{stat.value}</p>
+            <p className="text-xs text-zinc-400">{stat.label}</p>
           </div>
-          <div className="mt-2">
-            <Select value={zoneFilter} onValueChange={setZoneFilter}>
-              <SelectTrigger className="h-8 text-xs">
-                <Filter className="mr-1.5 h-3 w-3 text-muted-foreground" />
-                <SelectValue placeholder="Filtrar por zona" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">Todas as zonas</SelectItem>
-                {zones.map((zone) => (
-                  <SelectItem key={zone} value={zone!}>{zone}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+        ))}
+      </div>
+
+      {/* Featured Games */}
+      <div className="mb-6">
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="text-xl font-bold text-white">Upcoming Games</h2>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => navigate("/games")}
+            className="text-emerald-400 hover:text-emerald-300"
+          >
+            View All
+          </Button>
+        </div>
+
+        {isLoading ? (
+          <div className="text-center py-8 text-zinc-400">
+            Loading games...
           </div>
-          <div className="mt-2 space-y-2">
-            {availablePlayers.map((player, i) => (
-              <motion.div
-                key={player.id}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.4 + i * 0.05 }}
-              >
-                <PlayerCard player={player} />
-              </motion.div>
+        ) : featuredGames.length === 0 ? (
+          <div className="text-center py-8">
+            <p className="text-zinc-400 mb-4">No upcoming games</p>
+            <Button
+              onClick={() => navigate("/games")}
+              className="bg-emerald-600 hover:bg-emerald-700"
+            >
+              Create First Game
+            </Button>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            {featuredGames.map((game) => (
+              <GameCard
+                key={game.id}
+                id={game.id}
+                sport_type={game.sport_type}
+                location={game.location}
+                date_time={game.date_time}
+                current_player_count={game.current_player_count}
+                max_players={game.max_players}
+                price_per_person={game.price_per_person}
+                whatsapp_link={game.whatsapp_link}
+                onUpdate={() => {
+                  fetchGames().then((games) => setFeaturedGames(games.slice(0, 3)));
+                }}
+              />
             ))}
           </div>
-        </div>
+        )}
       </div>
+
+      {/* CTA Section */}
+      {user && (
+        <div className="bg-gradient-to-r from-emerald-600 to-emerald-700 rounded-lg p-6 text-center">
+          <h3 className="text-xl font-bold text-white mb-2">
+            Ready to Play?
+          </h3>
+          <p className="text-emerald-100 mb-4">
+            Find your next game and connect with players
+          </p>
+          <Button
+            onClick={() => navigate("/games")}
+            variant="secondary"
+            className="bg-white text-emerald-600 hover:bg-zinc-100"
+          >
+            Browse All Games
+          </Button>
+        </div>
+      )}
     </div>
   );
 };
