@@ -334,3 +334,52 @@ export const recordMatchResult = async (
     return { success: false, message: "Failed to record match result" };
   }
 };
+
+// Real-time subscription for new challenges
+export const subscribeToNewChallenges = (
+  userId: string,
+  onNewChallenge: (challenge: ChallengeWithTeams) => void
+) => {
+  const channel = supabase
+    .channel("new_challenges")
+    .on(
+      "postgres_changes",
+      {
+        event: "INSERT",
+        schema: "public",
+        table: "challenges",
+      },
+      async (payload) => {
+        console.log("New challenge received:", payload);
+        
+        // Fetch the full challenge with team details
+        const { data, error } = await supabase
+          .from("challenges")
+          .select(
+            `
+            *,
+            challenger_team:teams!challenges_challenger_team_id_fkey(*),
+            challenged_team:teams!challenges_challenged_team_id_fkey(*),
+            winner_team:teams!challenges_winner_team_id_fkey(*)
+          `
+          )
+          .eq("id", payload.new.id)
+          .single();
+
+        if (error) {
+          console.error("Error fetching challenge details:", error);
+          return;
+        }
+
+        // Check if current user is the captain of the challenged team
+        if (data.challenged_team?.captain_id === userId) {
+          onNewChallenge(data);
+        }
+      }
+    )
+    .subscribe();
+
+  return () => {
+    supabase.removeChannel(channel);
+  };
+};

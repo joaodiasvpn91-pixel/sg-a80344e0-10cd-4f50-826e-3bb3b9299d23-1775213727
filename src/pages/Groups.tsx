@@ -18,6 +18,7 @@ import {
   getTeams,
   getChallenges,
   createTeam,
+  subscribeToNewChallenges,
   type TeamWithMembers,
   type ChallengeWithTeams,
 } from "@/services/teamService";
@@ -52,7 +53,24 @@ const Groups = () => {
 
   useEffect(() => {
     loadData();
-  }, []);
+
+    // Subscribe to new challenges if user is logged in
+    if (user) {
+      const unsubscribe = subscribeToNewChallenges(user.id, (challenge) => {
+        toast({
+          title: "⚔️ New Challenge Received!",
+          description: `${challenge.challenger_team?.name} has challenged your team!`,
+          variant: "default",
+        });
+        // Reload challenges to show the new one
+        loadData();
+      });
+
+      return () => {
+        unsubscribe();
+      };
+    }
+  }, [user]);
 
   const handleCreateTeam = async (e: React.FormEvent) => {
     e.preventDefault();
