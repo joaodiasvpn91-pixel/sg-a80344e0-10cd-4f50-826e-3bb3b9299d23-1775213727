@@ -1,4 +1,4 @@
-import { Home, Calendar, Users, User } from "lucide-react";
+import { Home, Calendar, Users, User, UserCircle } from "lucide-react";
 import { NavLink } from "./NavLink";
 
 const BottomNav = () => {
@@ -9,7 +9,7 @@ const BottomNav = () => {
         <NavLink to="/games" icon={Calendar} label="Partidas" />
         <NavLink to="/groups" icon={Users} label="Grupos" />
         <NavLink to="/players" icon={User} label="Jogadores" />
-        <NavLink to="/profile" icon={User} label="Perfil" />
+        <NavLink to="/profile" icon={UserCircle} label="Perfil" />
       </div>
     </nav>
   );
