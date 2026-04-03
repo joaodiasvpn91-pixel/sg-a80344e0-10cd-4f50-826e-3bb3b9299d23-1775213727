@@ -10,6 +10,7 @@ import Games from "./pages/Games";
 import Groups from "./pages/Groups";
 import Players from "./pages/Players";
 import Profile from "./pages/Profile";
+import FifaKarma from "./pages/FifaKarma";
 import Auth from "./pages/Auth";
 import Install from "./pages/Install";
 import NotFound from "./pages/NotFound";
@@ -35,6 +36,7 @@ const AppRoutes = () => {
         <Route path="/groups" element={<ProtectedRoute><Groups /></ProtectedRoute>} />
         <Route path="/players" element={<ProtectedRoute><Players /></ProtectedRoute>} />
         <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
+        <Route path="/fifa-karma" element={<ProtectedRoute><FifaKarma /></ProtectedRoute>} />
         <Route path="/install" element={<Install />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
