@@ -308,8 +308,8 @@ const Profile = () => {
   );
 };
 
-// Stat Box Component
-const StatBox = ({ icon: Icon, label, value }: { icon: any; label: string; value: string }) => (
+// StatBox Component
+const StatBox = ({ icon: Icon, label, value }: { icon: React.ElementType; label: string; value: string }) => (
   <div
     className="bg-black/50 rounded-2xl p-4 border-2 border-[#CCFF00]/30 text-center"
     style={{ boxShadow: "0 0 15px rgba(204, 255, 0, 0.1)" }}
