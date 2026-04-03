@@ -1,5 +1,5 @@
 import { Home, Calendar, Users, User } from "lucide-react";
-import NavLink from "./NavLink";
+import { NavLink } from "./NavLink";
 
 const BottomNav = () => {
   return (
