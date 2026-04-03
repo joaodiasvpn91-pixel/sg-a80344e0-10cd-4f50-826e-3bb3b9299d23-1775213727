@@ -1,70 +1,89 @@
-import { Star, CalendarCheck, ShieldCheck, MapPin } from "lucide-react";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { motion } from "framer-motion";
-import type { Player } from "@/lib/mockData";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { User, Trophy, Target, Award } from "lucide-react";
+import type { PlayerWithStats } from "@/services/playerService";
 
 interface PlayerCardProps {
-  player: Player;
+  player: PlayerWithStats;
 }
 
-const getBehaviorLabel = (val: number) => {
-  if (val >= 4) return { label: "Exemplar", className: "text-success" };
-  if (val >= 3) return { label: "Bom", className: "text-primary" };
-  return { label: "Regular", className: "text-warning" };
-};
-
-const getAttendanceColor = (val: number) => {
-  if (val >= 80) return "text-success";
-  if (val >= 50) return "text-warning";
-  return "text-destructive";
-};
-
-const PlayerCard = ({ player }: PlayerCardProps) => {
-  const behavior = getBehaviorLabel(player.behavior);
+export const PlayerCard = ({ player }: PlayerCardProps) => {
+  const stats = player.player_stats;
+  const initials = player.full_name
+    ? player.full_name
+        .split(" ")
+        .map((n) => n[0])
+        .join("")
+        .toUpperCase()
+        .slice(0, 2)
+    : player.email?.slice(0, 2).toUpperCase() || "??";
 
   return (
-    <motion.div
-      whileTap={{ scale: 0.97 }}
-      className="flex items-center gap-3 rounded-xl border border-border bg-card p-3"
-    >
-      <Avatar className="h-11 w-11 border-2 border-primary/20">
-        <AvatarFallback className="bg-primary/10 font-semibold text-primary">
-          {player.avatar}
-        </AvatarFallback>
-      </Avatar>
-      <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-2">
-          <p className="truncate font-semibold text-card-foreground">{player.name}</p>
-          <div className={`h-2 w-2 rounded-full ${player.available ? "bg-success" : "bg-muted-foreground/40"}`} />
-        </div>
-        <div className="flex items-center gap-2 text-xs text-muted-foreground">
-          <Badge variant="outline" className="h-5 px-1.5 text-[10px]">{player.position}</Badge>
-          <span className="flex items-center gap-0.5">
-            <Star className="h-3 w-3 fill-warning text-warning" /> {player.rating}
-          </span>
-        </div>
-        {player.zone && (
-          <div className="mt-0.5 flex items-center gap-1 text-[10px] text-muted-foreground">
-            <MapPin className="h-3 w-3" /> {player.zone}
+    <Card className="p-4 bg-zinc-900 border-zinc-800 hover:border-zinc-700 transition-colors">
+      <div className="flex items-start gap-4">
+        <Avatar className="h-16 w-16 border-2 border-zinc-800">
+          <AvatarImage src={player.avatar_url || undefined} alt={player.full_name || "Player"} />
+          <AvatarFallback className="bg-gradient-to-br from-emerald-600 to-emerald-700 text-white text-lg font-semibold">
+            {initials}
+          </AvatarFallback>
+        </Avatar>
+
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-2 mb-1">
+            <h3 className="font-semibold text-lg truncate">
+              {player.full_name || player.email}
+            </h3>
+            {stats && stats.karma_score >= 150 && (
+              <Badge variant="outline" className="border-yellow-500/30 bg-yellow-500/10 text-yellow-400 text-xs">
+                <Award className="w-3 h-3 mr-1" />
+                Pro
+              </Badge>
+            )}
           </div>
-        )}
-        <div className="mt-1 flex items-center gap-3 text-[10px]">
-          <span className={`flex items-center gap-0.5 ${getAttendanceColor(player.attendance)}`}>
-            <CalendarCheck className="h-3 w-3" /> {player.attendance}%
-          </span>
-          <span className={`flex items-center gap-0.5 ${behavior.className}`}>
-            <ShieldCheck className="h-3 w-3" /> {behavior.label}
-          </span>
-          <span className="text-muted-foreground">{player.gamesPlayed} jogos</span>
+
+          {stats && (
+            <div className="grid grid-cols-3 gap-3 mt-3">
+              <div className="text-center">
+                <div className="flex items-center justify-center gap-1 mb-1">
+                  <Trophy className="w-3 h-3 text-emerald-500" />
+                  <span className="text-xs text-zinc-400">Karma</span>
+                </div>
+                <p className="text-lg font-semibold text-emerald-400">
+                  {stats.karma_score}
+                </p>
+              </div>
+
+              <div className="text-center">
+                <div className="flex items-center justify-center gap-1 mb-1">
+                  <Target className="w-3 h-3 text-blue-500" />
+                  <span className="text-xs text-zinc-400">Goals</span>
+                </div>
+                <p className="text-lg font-semibold text-blue-400">
+                  {stats.football_goals}
+                </p>
+              </div>
+
+              <div className="text-center">
+                <div className="flex items-center justify-center gap-1 mb-1">
+                  <Award className="w-3 h-3 text-purple-500" />
+                  <span className="text-xs text-zinc-400">MVP</span>
+                </div>
+                <p className="text-lg font-semibold text-purple-400">
+                  {stats.football_mvp}
+                </p>
+              </div>
+            </div>
+          )}
+
+          {!stats && (
+            <div className="flex items-center gap-2 mt-2 text-sm text-zinc-500">
+              <User className="w-4 h-4" />
+              <span>New player</span>
+            </div>
+          )}
         </div>
       </div>
-      <div className="text-right">
-        <p className="text-lg font-bold text-primary">{player.goals}</p>
-        <p className="text-[10px] text-muted-foreground">golos</p>
-      </div>
-    </motion.div>
+    </Card>
   );
 };
-
-export default PlayerCard;

@@ -8,6 +8,7 @@ import BottomNav from "@/components/BottomNav";
 import Index from "./pages/Index";
 import Games from "./pages/Games";
 import Groups from "./pages/Groups";
+import Players from "./pages/Players";
 import Profile from "./pages/Profile";
 import Auth from "./pages/Auth";
 import Install from "./pages/Install";
@@ -32,6 +33,7 @@ const AppRoutes = () => {
         <Route path="/" element={<ProtectedRoute><Index /></ProtectedRoute>} />
         <Route path="/games" element={<ProtectedRoute><Games /></ProtectedRoute>} />
         <Route path="/groups" element={<ProtectedRoute><Groups /></ProtectedRoute>} />
+        <Route path="/players" element={<ProtectedRoute><Players /></ProtectedRoute>} />
         <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
         <Route path="/install" element={<Install />} />
         <Route path="*" element={<NotFound />} />
