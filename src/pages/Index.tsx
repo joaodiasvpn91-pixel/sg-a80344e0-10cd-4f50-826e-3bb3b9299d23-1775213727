@@ -1,23 +1,33 @@
 import { Button } from "@/components/ui/button";
 import { GameCard } from "@/components/GameCard";
+import { ChallengeCard } from "@/components/ChallengeCard";
 import { Calendar, TrendingUp, Users, Award } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { fetchGames, type GameWithPlayers } from "@/services/gameService";
+import { getChallenges, type ChallengeWithTeams } from "@/services/teamService";
 
 const Index = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [featuredGames, setFeaturedGames] = useState<GameWithPlayers[]>([]);
+  const [activeChallenges, setActiveChallenges] = useState<ChallengeWithTeams[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     const loadFeaturedGames = async () => {
       try {
-        const games = await fetchGames();
+        const [games, challenges] = await Promise.all([
+          fetchGames(),
+          getChallenges(),
+        ]);
         // Show only next 3 upcoming games
         setFeaturedGames(games.slice(0, 3));
+        // Show only pending/accepted challenges
+        setActiveChallenges(
+          challenges.filter((c) => c.status === "pending" || c.status === "accepted").slice(0, 3)
+        );
       } catch (error) {
         console.error("Error loading featured games:", error);
       } finally {
@@ -34,6 +44,17 @@ const Index = () => {
     { icon: TrendingUp, label: "Avg Attendance", value: "92%" },
     { icon: Award, label: "Top Scorer", value: "João S." },
   ];
+
+  const reloadData = async () => {
+    const [games, challenges] = await Promise.all([
+      fetchGames(),
+      getChallenges(),
+    ]);
+    setFeaturedGames(games.slice(0, 3));
+    setActiveChallenges(
+      challenges.filter((c) => c.status === "pending" || c.status === "accepted").slice(0, 3)
+    );
+  };
 
   return (
     <div className="pb-20">
@@ -68,6 +89,32 @@ const Index = () => {
           </div>
         ))}
       </div>
+
+      {/* Active Challenges */}
+      {activeChallenges.length > 0 && (
+        <div className="mb-6">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-xl font-bold text-white">Active Challenges</h2>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => navigate("/groups")}
+              className="text-orange-400 hover:text-orange-300"
+            >
+              View All
+            </Button>
+          </div>
+          <div className="space-y-4">
+            {activeChallenges.map((challenge) => (
+              <ChallengeCard
+                key={challenge.id}
+                challenge={challenge}
+                onUpdate={reloadData}
+              />
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Featured Games */}
       <div className="mb-6">
@@ -110,9 +157,7 @@ const Index = () => {
                 max_players={game.max_players}
                 price_per_person={game.price_per_person}
                 whatsapp_link={game.whatsapp_link}
-                onUpdate={() => {
-                  fetchGames().then((games) => setFeaturedGames(games.slice(0, 3)));
-                }}
+                onUpdate={reloadData}
               />
             ))}
           </div>

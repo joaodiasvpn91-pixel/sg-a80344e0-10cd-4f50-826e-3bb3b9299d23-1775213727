@@ -17,52 +17,55 @@ export type Database = {
     Tables: {
       challenges: {
         Row: {
-          challenged_id: string
-          challenger_id: string
+          challenged_team_id: string
+          challenger_team_id: string
           created_at: string | null
-          game_id: string | null
           id: string
-          message: string | null
+          match_date: string
           status: string | null
+          updated_at: string | null
+          winner_team_id: string | null
         }
         Insert: {
-          challenged_id: string
-          challenger_id: string
+          challenged_team_id: string
+          challenger_team_id: string
           created_at?: string | null
-          game_id?: string | null
           id?: string
-          message?: string | null
+          match_date: string
           status?: string | null
+          updated_at?: string | null
+          winner_team_id?: string | null
         }
         Update: {
-          challenged_id?: string
-          challenger_id?: string
+          challenged_team_id?: string
+          challenger_team_id?: string
           created_at?: string | null
-          game_id?: string | null
           id?: string
-          message?: string | null
+          match_date?: string
           status?: string | null
+          updated_at?: string | null
+          winner_team_id?: string | null
         }
         Relationships: [
           {
-            foreignKeyName: "challenges_challenged_id_fkey"
-            columns: ["challenged_id"]
+            foreignKeyName: "challenges_challenged_team_id_fkey"
+            columns: ["challenged_team_id"]
             isOneToOne: false
-            referencedRelation: "profiles"
+            referencedRelation: "teams"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "challenges_challenger_id_fkey"
-            columns: ["challenger_id"]
+            foreignKeyName: "challenges_challenger_team_id_fkey"
+            columns: ["challenger_team_id"]
             isOneToOne: false
-            referencedRelation: "profiles"
+            referencedRelation: "teams"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "challenges_game_id_fkey"
-            columns: ["game_id"]
+            foreignKeyName: "challenges_winner_team_id_fkey"
+            columns: ["winner_team_id"]
             isOneToOne: false
-            referencedRelation: "games"
+            referencedRelation: "teams"
             referencedColumns: ["id"]
           },
         ]
@@ -232,35 +235,44 @@ export type Database = {
       }
       teams: {
         Row: {
-          color: string | null
+          captain_id: string
           created_at: string | null
-          game_id: string
+          description: string | null
           id: string
+          losses: number | null
+          member_ids: string[] | null
           name: string
-          players: string[] | null
+          updated_at: string | null
+          wins: number | null
         }
         Insert: {
-          color?: string | null
+          captain_id: string
           created_at?: string | null
-          game_id: string
+          description?: string | null
           id?: string
+          losses?: number | null
+          member_ids?: string[] | null
           name: string
-          players?: string[] | null
+          updated_at?: string | null
+          wins?: number | null
         }
         Update: {
-          color?: string | null
+          captain_id?: string
           created_at?: string | null
-          game_id?: string
+          description?: string | null
           id?: string
+          losses?: number | null
+          member_ids?: string[] | null
           name?: string
-          players?: string[] | null
+          updated_at?: string | null
+          wins?: number | null
         }
         Relationships: [
           {
-            foreignKeyName: "teams_game_id_fkey"
-            columns: ["game_id"]
+            foreignKeyName: "teams_captain_id_fkey"
+            columns: ["captain_id"]
             isOneToOne: false
-            referencedRelation: "games"
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]
