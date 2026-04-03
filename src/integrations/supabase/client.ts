@@ -7,8 +7,16 @@ const env = import.meta.env as Record<string, string | undefined>;
 const SUPABASE_URL = env.VITE_SUPABASE_URL || env.NEXT_PUBLIC_SUPABASE_URL || "";
 const SUPABASE_PUBLISHABLE_KEY = env.VITE_SUPABASE_ANON_KEY || env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
 
+// Debug logging (remove in production)
+console.log('🔍 Supabase Config Debug:');
+console.log('URL:', SUPABASE_URL);
+console.log('Key (first 20 chars):', SUPABASE_PUBLISHABLE_KEY.substring(0, 20) + '...');
+console.log('Available env vars:', Object.keys(env).filter(k => k.includes('SUPABASE')));
+
 if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY) {
-  console.warn('Missing Supabase environment variables. Please check your .env.local file.');
+  console.error('❌ Missing Supabase environment variables!');
+  console.error('VITE_SUPABASE_URL:', env.VITE_SUPABASE_URL);
+  console.error('VITE_SUPABASE_ANON_KEY:', env.VITE_SUPABASE_ANON_KEY);
 }
 
 // Import the supabase client like this:
