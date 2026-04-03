@@ -1,131 +1,323 @@
-import { Settings, Edit, Trophy, Target, Gamepad2, Star, MessageCircle, LogOut, MapPin } from "lucide-react";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import { useState } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { motion, AnimatePresence } from "framer-motion";
+import { Settings, Save, MapPin, Loader2, Trophy, Target, Star, Zap } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
-import { motion } from "framer-motion";
+import { toast } from "@/hooks/use-toast";
+
+interface Profile {
+  id: string;
+  display_name: string | null;
+  position: string | null;
+  zone: string | null;
+  karma_score: number;
+}
 
 const Profile = () => {
-  const { user, signOut } = useAuth();
-  const displayName = user?.user_metadata?.display_name || user?.email?.split("@")[0] || "Jogador";
-  const initials = displayName.split(" ").map((n: string) => n[0]).join("").slice(0, 2).toUpperCase();
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editName, setEditName] = useState("");
+  const [editPosition, setEditPosition] = useState("");
 
-  const stats = [
-    { icon: Gamepad2, label: "Partidas", value: 0 },
-    { icon: Target, label: "Golos", value: 0 },
-    { icon: Star, label: "Rating", value: 3.0 },
-    { icon: Trophy, label: "Vitórias", value: 0 },
-  ];
+  // Fetch profile data
+  const { data: profile, isLoading } = useQuery({
+    queryKey: ["profile", user?.id],
+    queryFn: async () => {
+      if (!user) throw new Error("Not authenticated");
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("*")
+        .eq("id", user.id)
+        .single();
+      if (error) throw error;
+      return data as Profile;
+    },
+    enabled: !!user,
+  });
+
+  // Update profile mutation
+  const updateMutation = useMutation({
+    mutationFn: async (updates: { display_name?: string; position?: string }) => {
+      if (!user) throw new Error("Not authenticated");
+      const { data, error } = await supabase
+        .from("profiles")
+        .update(updates)
+        .eq("id", user.id)
+        .select()
+        .single();
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["profile", user?.id] });
+      toast({ title: "✅ Perfil atualizado com sucesso!" });
+      setIsModalOpen(false);
+    },
+    onError: () => {
+      toast({ title: "❌ Erro ao atualizar perfil", variant: "destructive" });
+    },
+  });
+
+  const handleSave = (e: React.FormEvent) => {
+    e.preventDefault();
+    updateMutation.mutate({
+      display_name: editName.trim() || undefined,
+      position: editPosition.trim() || undefined,
+    });
+  };
+
+  const openModal = () => {
+    setEditName(profile?.display_name || "");
+    setEditPosition(profile?.position || "");
+    setIsModalOpen(true);
+  };
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-black flex items-center justify-center">
+        <Loader2 className="w-12 h-12 animate-spin text-[#CCFF00]" />
+      </div>
+    );
+  }
+
+  const displayName = profile?.display_name || user?.email?.split("@")[0] || "Jogador";
+  const position = profile?.position || "Sem Posição";
+  const karmaScore = profile?.karma_score || 0;
+  const zone = profile?.zone || "Portugal";
+
+  // Karma color based on score
+  const getKarmaColor = (score: number) => {
+    if (score >= 90) return "#CCFF00";
+    if (score >= 70) return "#FFD700";
+    return "#FF4444";
+  };
+
+  const karmaColor = getKarmaColor(karmaScore);
 
   return (
-    <div className="min-h-screen pb-20">
-      <div className="gradient-sporty px-4 pb-10 pt-6">
-        <div className="flex items-center justify-between">
-          <h1 className="font-display text-lg text-primary-foreground">Perfil</h1>
-          <div className="flex gap-1">
-            <Button size="icon" variant="ghost" className="text-primary-foreground/80 hover:text-primary-foreground hover:bg-primary-foreground/10">
-              <Settings className="h-5 w-5" />
-            </Button>
-            <Button size="icon" variant="ghost" onClick={signOut} className="text-primary-foreground/80 hover:text-primary-foreground hover:bg-primary-foreground/10">
-              <LogOut className="h-5 w-5" />
-            </Button>
-          </div>
-        </div>
+    <div className="min-h-screen bg-black pb-20 px-4 pt-8">
+      {/* Settings Button */}
+      <div className="flex justify-end mb-6">
+        <button
+          onClick={openModal}
+          className="p-3 rounded-full bg-zinc-900 hover:bg-zinc-800 transition-colors border-2 border-[#CCFF00]/30 hover:border-[#CCFF00] group"
+        >
+          <Settings className="w-6 h-6 text-[#CCFF00] group-hover:rotate-90 transition-transform duration-300" />
+        </button>
       </div>
 
-      <div className="px-4 -mt-8">
-        <Card className="p-5">
-          <div className="flex items-center gap-4">
-            <Avatar className="h-16 w-16 border-3 border-primary/20">
-              <AvatarFallback className="bg-primary/10 text-xl font-bold text-primary">
-                {initials}
-              </AvatarFallback>
-            </Avatar>
-            <div className="flex-1">
-              <h2 className="font-display text-lg text-card-foreground">{displayName}</h2>
-              <div className="flex items-center gap-2 mt-1">
-                <Badge variant="outline">Sem posição</Badge>
-                <div className="h-2.5 w-2.5 rounded-full bg-success" />
-                <span className="text-xs text-muted-foreground">Disponível</span>
+      {/* FIFA Ultimate Team Card */}
+      <motion.div
+        initial={{ opacity: 0, scale: 0.95 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 0.5 }}
+        className="relative mx-auto max-w-md"
+      >
+        {/* Card Container */}
+        <div
+          className="relative bg-[#18181b] rounded-[2.5rem] p-8 border-4 overflow-hidden"
+          style={{
+            borderColor: "#CCFF00",
+            boxShadow: `0 0 40px rgba(204, 255, 0, 0.4), 0 0 80px rgba(204, 255, 0, 0.2), inset 0 0 60px rgba(204, 255, 0, 0.05)`,
+          }}
+        >
+          {/* Background Glow Effect */}
+          <div
+            className="absolute inset-0 opacity-10"
+            style={{
+              background: `radial-gradient(circle at 50% 0%, #CCFF00 0%, transparent 70%)`,
+            }}
+          />
+
+          {/* Content */}
+          <div className="relative z-10">
+            {/* Top Section: Karma Score + Avatar */}
+            <div className="flex items-start justify-between mb-8">
+              {/* Karma Score - HUGE */}
+              <div className="flex flex-col">
+                <div
+                  className="text-[120px] leading-none font-black italic"
+                  style={{ color: karmaColor, textShadow: `0 0 20px ${karmaColor}` }}
+                >
+                  {karmaScore}
+                </div>
+                <div className="text-[#CCFF00] font-bold text-sm uppercase tracking-widest mt-2">
+                  Karma Score
+                </div>
+              </div>
+
+              {/* Avatar */}
+              <div
+                className="w-32 h-32 rounded-full overflow-hidden border-4 shadow-2xl"
+                style={{
+                  borderColor: karmaColor,
+                  boxShadow: `0 0 30px ${karmaColor}`,
+                }}
+              >
+                <img
+                  src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${displayName}&backgroundColor=18181b`}
+                  alt={displayName}
+                  className="w-full h-full"
+                />
               </div>
             </div>
-          </div>
-          <div className="mt-4 flex gap-2">
-            <Button size="sm" className="flex-1 gap-1.5">
-              <Edit className="h-3.5 w-3.5" /> Editar Perfil
-            </Button>
-            <Button size="sm" variant="outline" className="gap-1.5">
-              <MessageCircle className="h-3.5 w-3.5" />
-            </Button>
-          </div>
-        </Card>
-      </div>
 
-      <div className="mt-5 px-4">
-        <h3 className="font-display text-sm text-foreground mb-3">Estatísticas</h3>
-        <div className="grid grid-cols-2 gap-3">
-          {stats.map((stat, i) => (
+            {/* Position Badge */}
+            <div className="mb-6">
+              <div
+                className="inline-block px-6 py-3 rounded-full font-black text-xl italic uppercase border-2"
+                style={{
+                  backgroundColor: "rgba(204, 255, 0, 0.1)",
+                  borderColor: "#CCFF00",
+                  color: "#CCFF00",
+                  boxShadow: "0 0 20px rgba(204, 255, 0, 0.3)",
+                }}
+              >
+                {position}
+              </div>
+            </div>
+
+            {/* Player Name - UPPERCASE ITALIC */}
+            <h1
+              className="text-5xl font-black italic uppercase mb-4 tracking-tight"
+              style={{
+                color: "#FFFFFF",
+                textShadow: "0 4px 20px rgba(0, 0, 0, 0.8)",
+              }}
+            >
+              {displayName}
+            </h1>
+
+            {/* Location */}
+            <div className="flex items-center gap-2 text-[#CCFF00] mb-8">
+              <MapPin className="w-5 h-5" />
+              <span className="font-bold text-lg">{zone}</span>
+            </div>
+
+            {/* Stats Grid */}
+            <div className="grid grid-cols-3 gap-4">
+              <StatBox icon={Trophy} label="Vitórias" value="0" />
+              <StatBox icon={Target} label="Golos" value="0" />
+              <StatBox icon={Star} label="MVP" value="0" />
+            </div>
+          </div>
+
+          {/* Card Shine Effect */}
+          <div
+            className="absolute inset-0 pointer-events-none"
+            style={{
+              background: `linear-gradient(135deg, transparent 0%, rgba(204, 255, 0, 0.05) 50%, transparent 100%)`,
+            }}
+          />
+        </div>
+
+        {/* Neon Accent Lines */}
+        <div className="absolute -top-2 -left-2 w-20 h-20 border-t-4 border-l-4 border-[#CCFF00] rounded-tl-[2rem] opacity-60" />
+        <div className="absolute -bottom-2 -right-2 w-20 h-20 border-b-4 border-r-4 border-[#CCFF00] rounded-br-[2rem] opacity-60" />
+      </motion.div>
+
+      {/* Edit Modal */}
+      <AnimatePresence>
+        {isModalOpen && (
+          <>
+            {/* Backdrop */}
             <motion.div
-              key={stat.label}
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ delay: i * 0.08 }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 z-40"
+              style={{ backdropFilter: "blur(12px)", backgroundColor: "rgba(0, 0, 0, 0.8)" }}
+              onClick={() => setIsModalOpen(false)}
+            />
+
+            {/* Modal */}
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9, y: 20 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.9, y: 20 }}
+              className="fixed inset-x-4 top-1/2 -translate-y-1/2 z-50 max-w-md mx-auto"
             >
-              <Card className="flex items-center gap-3 p-4">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10">
-                  <stat.icon className="h-5 w-5 text-primary" />
-                </div>
-                <div>
-                  <p className="text-xl font-bold text-card-foreground">{stat.value}</p>
-                  <p className="text-[10px] text-muted-foreground">{stat.label}</p>
-                </div>
-              </Card>
+              <div
+                className="bg-[#18181b] rounded-[2rem] p-8 border-4"
+                style={{
+                  borderColor: "#CCFF00",
+                  boxShadow: "0 0 60px rgba(204, 255, 0, 0.4)",
+                }}
+              >
+                <h2 className="text-3xl font-black italic uppercase text-[#CCFF00] mb-6">
+                  Editar Perfil
+                </h2>
+
+                <form onSubmit={handleSave} className="space-y-6">
+                  {/* Name Input */}
+                  <div>
+                    <label className="block text-sm font-bold text-[#CCFF00] mb-2 uppercase tracking-wide">
+                      Nome do Atleta
+                    </label>
+                    <input
+                      type="text"
+                      value={editName}
+                      onChange={(e) => setEditName(e.target.value)}
+                      className="w-full bg-black border-2 border-zinc-700 rounded-xl px-4 py-3 text-white font-semibold focus:border-[#CCFF00] focus:outline-none transition-colors"
+                      placeholder="Ex: Cristiano Ronaldo"
+                    />
+                  </div>
+
+                  {/* Position Input */}
+                  <div>
+                    <label className="block text-sm font-bold text-[#CCFF00] mb-2 uppercase tracking-wide">
+                      Posição
+                    </label>
+                    <input
+                      type="text"
+                      value={editPosition}
+                      onChange={(e) => setEditPosition(e.target.value)}
+                      className="w-full bg-black border-2 border-zinc-700 rounded-xl px-4 py-3 text-white font-semibold focus:border-[#CCFF00] focus:outline-none transition-colors"
+                      placeholder="Ex: Avançado, Médio, Defesa"
+                    />
+                  </div>
+
+                  {/* Save Button */}
+                  <button
+                    type="submit"
+                    disabled={updateMutation.isPending}
+                    className="w-full bg-[#CCFF00] text-black font-black text-lg uppercase py-4 rounded-xl hover:bg-[#CCFF00]/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                    style={{ boxShadow: "0 0 30px rgba(204, 255, 0, 0.5)" }}
+                  >
+                    {updateMutation.isPending ? (
+                      <>
+                        <Loader2 className="w-5 h-5 animate-spin" />
+                        A Guardar...
+                      </>
+                    ) : (
+                      <>
+                        <Save className="w-5 h-5" />
+                        Guardar
+                      </>
+                    )}
+                  </button>
+                </form>
+              </div>
             </motion.div>
-          ))}
-        </div>
-      </div>
-
-      <div className="mt-5 px-4">
-        <Card className="p-4 space-y-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <h3 className="font-semibold text-card-foreground">Disponibilidade</h3>
-              <p className="text-xs text-muted-foreground">Aparecer como disponível para jogar</p>
-            </div>
-            <div className="h-7 w-12 rounded-full bg-primary p-0.5">
-              <div className="h-6 w-6 translate-x-5 rounded-full bg-primary-foreground shadow-sm transition-transform" />
-            </div>
-          </div>
-          <div className="border-t border-border pt-3">
-            <div className="flex items-center gap-2 text-sm text-muted-foreground mb-2">
-              <MapPin className="h-4 w-4 text-primary" />
-              <span className="font-medium text-card-foreground">Zona de jogo</span>
-            </div>
-            <p className="text-xs text-muted-foreground">Define a tua zona para que outros jogadores te encontrem mais facilmente.</p>
-            <Button size="sm" variant="outline" className="mt-2 gap-1.5 text-xs">
-              <MapPin className="h-3.5 w-3.5" /> Definir zona
-            </Button>
-          </div>
-        </Card>
-      </div>
-
-      <div className="mt-5 px-4">
-        <h3 className="font-display text-sm text-foreground mb-3">Conquistas</h3>
-        <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-hide">
-          {["🏆 Artilheiro", "⭐ MVP", "🎯 Hat-trick", "🔥 Sequência", "👑 Capitão"].map((badge) => (
-            <div
-              key={badge}
-              className="flex-shrink-0 rounded-xl border border-border bg-card px-4 py-3 text-center"
-            >
-              <p className="text-2xl">{badge.split(" ")[0]}</p>
-              <p className="mt-1 text-[10px] font-medium text-muted-foreground">{badge.split(" ")[1]}</p>
-            </div>
-          ))}
-        </div>
-      </div>
+          </>
+        )}
+      </AnimatePresence>
     </div>
   );
 };
+
+// Stat Box Component
+const StatBox = ({ icon: Icon, label, value }: { icon: any; label: string; value: string }) => (
+  <div
+    className="bg-black/50 rounded-2xl p-4 border-2 border-[#CCFF00]/30 text-center"
+    style={{ boxShadow: "0 0 15px rgba(204, 255, 0, 0.1)" }}
+  >
+    <Icon className="w-8 h-8 text-[#CCFF00] mx-auto mb-2" />
+    <div className="text-3xl font-black text-white mb-1">{value}</div>
+    <div className="text-xs font-bold text-[#CCFF00]/80 uppercase">{label}</div>
+  </div>
+);
 
 export default Profile;
