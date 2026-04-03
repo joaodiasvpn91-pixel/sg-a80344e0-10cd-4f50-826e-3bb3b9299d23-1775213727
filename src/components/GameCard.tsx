@@ -2,6 +2,13 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import {
   MapPin,
   Calendar,
   Users,
@@ -16,6 +23,7 @@ import { useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { joinGame, leaveGame, checkUserGameStatus } from "@/services/gameService";
 import { toast } from "@/hooks/use-toast";
+import { GameChat } from "./GameChat";
 
 interface GameCardProps {
   id: string;
@@ -205,6 +213,26 @@ export const GameCard = ({
             {isFull ? "Join Waiting List" : "Join Game"}
           </Button>
         )}
+
+        <Dialog>
+          <DialogTrigger asChild>
+            <Button
+              variant="outline"
+              size="sm"
+              className="border-zinc-700 hover:bg-zinc-800"
+            >
+              <MessageCircle className="w-4 h-4" />
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="max-w-lg h-[600px] flex flex-col p-0">
+            <DialogHeader className="px-4 pt-4 pb-2">
+              <DialogTitle>Game Chat</DialogTitle>
+            </DialogHeader>
+            <div className="flex-1 overflow-hidden">
+              <GameChat gameId={id} gameName={sport_type} />
+            </div>
+          </DialogContent>
+        </Dialog>
 
         {whatsapp_link && (
           <Button
